@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>鼠标光标在线生成工具</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <h1>鼠标光标在线生成工具</h1>
+        <p>在浏览器本地完成转换，不上传文件，支持设置热点位置与动画光标。</p>
+      </header>
+
+      <main class="app-main">
+        <section class="panel panel-left">
+          <h2>1. 选择 PNG / JPG / GIF 图片</h2>
+          <p class="hint">
+            PNG / JPG 将生成静态 CUR 光标；GIF 动图将生成 ANI 动画光标。<br />
+            建议使用正方形、带透明背景的 PNG 或高质量 JPG / GIF，尺寸 32×32 或 64×64。
+          </p>
+          <div class="upload-area" id="uploadArea">
+            <label for="fileInput" class="visually-hidden">选择光标图片文件</label>
+            <input
+              type="file"
+              id="fileInput"
+              accept="image/png,image/jpeg,image/gif"
+            />
+            <p>点击或拖拽 PNG / JPG / GIF 图片到此处</p>
+          </div>
+
+          <div class="options" id="optionsPanel" hidden>
+            <h2>2. 设置参数</h2>
+            <div class="field">
+              <label for="sizeSelect">光标尺寸：</label>
+              <select id="sizeSelect">
+                <option value="32">32 × 32（推荐）</option>
+                <option value="48">48 × 48</option>
+                <option value="64">64 × 64</option>
+              </select>
+            </div>
+
+            <div class="field" id="gifOptions" hidden>
+              <label for="frameDelaySelect">每帧显示时间：</label>
+              <select id="frameDelaySelect">
+                <option value="50">50 毫秒（快速）</option>
+                <option value="75" selected>75 毫秒（推荐）</option>
+                <option value="100">100 毫秒（慢速）</option>
+              </select>
+            </div>
+
+            <div class="field" id="loopModeField" hidden>
+              <label for="loopModeSelect">循环模式：</label>
+              <select id="loopModeSelect">
+                <option value="repeat" selected>重复播放</option>
+                <option value="once">单次播放</option>
+                <option value="bounce">反弹播放（来回）</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>热点位置（点击预览图设置）：</label>
+              <div class="hotspot-info">
+                <span>X: <span id="hotX">0</span></span>
+                <span>Y: <span id="hotY">0</span></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="hotspotMarkerStyle">热点标记：</label>
+              <select id="hotspotMarkerStyle">
+                <option value="arrow" selected>小箭头（推荐）</option>
+                <option value="dot">圆点</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="hotspotMarkerSize">标记大小：</label>
+              <select id="hotspotMarkerSize">
+                <option value="6" selected>更小</option>
+                <option value="10">默认</option>
+                <option value="14">更大</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="cursorTypeSelect">指针类型：</label>
+              <select id="cursorTypeSelect">
+                <option value="normal">正常选择</option>
+                <option value="help">帮助选择</option>
+                <option value="work">后台运行</option>
+                <option value="busy">忙</option>
+                <option value="precision">精确定位</option>
+                <option value="text">文本选择</option>
+                <option value="handwriting">手写</option>
+                <option value="unavailable">不可用</option>
+                <option value="vert">垂直调整大小</option>
+                <option value="horz">水平调整大小</option>
+                <option value="dgn1">对角线调整大小 1</option>
+                <option value="dgn2">对角线调整大小 2</option>
+                <option value="move">移动</option>
+                <option value="alternate">候选</option>
+                <option value="link">链接选择</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="outputModeSelect">输出方式：</label>
+              <select id="outputModeSelect">
+                <option value="single">单个文件（CUR/ANI）</option>
+                <option value="install">光标文件 + 安装脚本（INF）</option>
+              </select>
+            </div>
+
+            <button id="convertBtn" class="primary-btn" disabled>
+              生成 CUR / ANI 文件
+            </button>
+          </div>
+        </section>
+
+        <section class="panel panel-right">
+          <h2>3. 预览与下载</h2>
+          <div class="preview-wrap">
+            <canvas id="previewCanvas" width="256" height="256"></canvas>
+            <div class="preview-overlay" id="previewOverlay">
+              <div class="hotspot-marker" id="hotspotMarker"></div>
+            </div>
+          </div>
+          <p class="preview-hint">在预览图中点击，可以设置光标热点（即真实点击位置）。</p>
+
+          <div class="download-area" id="downloadArea" hidden>
+            <button id="downloadBtn" class="primary-btn">下载光标文件</button>
+            <p class="hint small">
+              CUR：静态光标；ANI：动画光标。<br />
+              文件名将根据选择的指针类型自动命名。<br />
+              若选择“光标文件 + 安装脚本（INF）”，会同时下载光标文件和 INF 安装脚本。<br />
+              将两者放在同一文件夹中，右键 INF 选择“安装”即可一键应用该指针类型。
+            </p>
+          </div>
+
+          <div class="error" id="errorBox" hidden></div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>本工具完全在本地浏览器运行，不会上传你的图片。</span>
+      </footer>
+    </div>
+
+    <!-- 使用 libgif.js 进行准确的 GIF 帧提取 -->
+    <script src="https://cdn.jsdelivr.net/gh/buzzfeed/libgif-js@master/libgif.js"></script>
+    <!-- JSZip 用于打包光标文件和 INF 到同一文件夹（ZIP 中） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="converter.js"></script>
+  </body>
+</html>
+
+
